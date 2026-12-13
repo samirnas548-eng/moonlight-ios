@@ -66,6 +66,24 @@
     [keyInputField setAutocapitalizationType:UITextAutocapitalizationTypeNone];
     [keyInputField setSpellCheckingType:UITextSpellCheckingTypeNo];
     [self addSubview:keyInputField];
+    #if !TARGET_OS_TV
+    UIButton *kbBtn = [UIButton buttonWithType:UIButtonTypeSystem];
+    kbBtn.frame = CGRectMake(20, 20, 44, 34);
+    kbBtn.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.65];
+    kbBtn.layer.cornerRadius = 8.0;
+    [kbBtn setTitle:@"KB" forState:UIControlStateNormal];
+    [kbBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    kbBtn.titleLabel.font = [UIFont boldSystemFontOfSize:14];
+    [kbBtn addAction:[UIAction actionWithHandler:^(__kindof UIAction * _Nonnull action) {
+        if ([self->keyInputField isFirstResponder]) {
+            [self->keyInputField resignFirstResponder];
+        } else {
+            [self->keyInputField becomeFirstResponder];
+        }
+    }] forControlEvents:UIControlEventTouchUpInside];
+    [self addSubview:kbBtn];
+#endif
+
     
 #if TARGET_OS_TV
     // tvOS requires RelativeTouchHandler to manage Apple Remote input
