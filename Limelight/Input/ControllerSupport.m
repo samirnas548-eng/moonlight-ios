@@ -353,9 +353,11 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
             
                     // Toggle Controller-to-Keyboard/Mouse mode with Select (Back) + Start or on-screen button
     extern BOOL gKbmMode;
-    static BOOL toggleHeld = NO;
+        static BOOL toggleHeld = NO;
     static uint8_t prevKeys = 0;
     static BOOL prevLClick = NO, prevRClick = NO;
+    static BOOL prevXBtn = NO;
+    static NSTimeInterval lastXTapTime = 0;
 
     BOOL comboNow = ((buttonFlags & BACK_FLAG) && (buttonFlags & PLAY_FLAG));
     if (comboNow && !toggleHeld) {
@@ -366,8 +368,25 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     }
 
     if (gKbmMode) {
-uint8_t curKeys = 0;
+        // Double-tap Square (X_FLAG) -> Win + Ctrl + O (opens/closes Windows On-Screen Keyboard osk.exe)
+        BOOL xNow = (buttonFlags & X_FLAG) != 0;
+        if (xNow && !prevXBtn) {
+            NSTimeInterval now = CACurrentMediaTime();
+            if (now - lastXTapTime < 0.4) {
+                LiSendKeyboardEvent(0x5B, KEY_ACTION_DOWN, 0); // Left Win
+                LiSendKeyboardEvent(0x11, KEY_ACTION_DOWN, 0); // Ctrl
+                LiSendKeyboardEvent(0x4F, KEY_ACTION_DOWN, 0); // O
+                LiSendKeyboardEvent(0x4F, KEY_ACTION_UP, 0);
+                LiSendKeyboardEvent(0x11, KEY_ACTION_UP, 0);
+                LiSendKeyboardEvent(0x5B, KEY_ACTION_UP, 0);
+                lastXTapTime = 0;
+            } else {
+                lastXTapTime = now;
+            }
+        }
+        prevXBtn = xNow;
 
+        uint8_t curKeys = 0;
         if (leftStickY > 10000)  curKeys |= (1 << 0); // W
         if (leftStickX < -10000) curKeys |= (1 << 1); // A
         if (leftStickY < -10000) curKeys |= (1 << 2); // S
@@ -375,6 +394,8 @@ uint8_t curKeys = 0;
         if (buttonFlags & A_FLAG) curKeys |= (1 << 4); // Space
         if (buttonFlags & B_FLAG) curKeys |= (1 << 5); // Escape
         if (buttonFlags & X_FLAG) curKeys |= (1 << 6); // E
+        if (buttonFlags & Y_FLAG) curKeys |= (1 << 7); // Left Shift
+
         if (buttonFlags & Y_FLAG) curKeys |= (1 << 7); // Left Shift
 
         const short keyCodes[8] = { 0x57, 0x41, 0x53, 0x44, 0x20, 0x1B, 0x45, 0xA0 };
