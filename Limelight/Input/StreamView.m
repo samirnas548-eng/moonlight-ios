@@ -78,10 +78,10 @@
         if ([self->keyInputField isFirstResponder]) {
             [self->keyInputField resignFirstResponder];
             self->keyInputField.userInteractionEnabled = NO;
-            self->isInputtingText = NO;
+            self->isInputingText = NO;
         } else {
             self->keyInputField.userInteractionEnabled = YES;
-            self->isInputtingText = YES;
+            self->isInputingText = YES;
             [self->keyInputField becomeFirstResponder];
         }
     }] forControlEvents:UIControlEventTouchUpInside];
