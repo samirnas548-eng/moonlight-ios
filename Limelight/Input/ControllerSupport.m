@@ -351,11 +351,63 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
                 rightStickY = MAX_MAGNITUDE(rightStickY, controller.mergedWithController.lastRightStickY);
             }
             
-            // Player 1 is always present for OSC
-            LiSendMultiControllerEvent(_multiController ? controller.playerIndex : 0, [self getActiveGamepadMask],
-                                       buttonFlags, leftTrigger, rightTrigger,
-                                       leftStickX, leftStickY, rightStickX, rightStickY);
+                // Toggle Controller-to-Keyboard/Mouse mode with Select (Back) + Start
+    static BOOL kbmMode = NO;
+    static BOOL toggleHeld = NO;
+    static uint8_t prevKeys = 0;
+    static BOOL prevLClick = NO, prevRClick = NO;
+
+    BOOL comboNow = ((buttonFlags & BACK_FLAG) && (buttonFlags & PLAY_FLAG));
+    if (comboNow && !toggleHeld) {
+        kbmMode = !kbmMode;
+        toggleHeld = YES;
+    } else if (!comboNow) {
+        toggleHeld = NO;
+    }
+
+    if (kbmMode) {
+        uint8_t curKeys = 0;
+        if (leftStickY > 10000)  curKeys |= (1 << 0); // W
+        if (leftStickX < -10000) curKeys |= (1 << 1); // A
+        if (leftStickY < -10000) curKeys |= (1 << 2); // S
+        if (leftStickX > 10000)  curKeys |= (1 << 3); // D
+        if (buttonFlags & A_FLAG) curKeys |= (1 << 4); // Space
+        if (buttonFlags & B_FLAG) curKeys |= (1 << 5); // Escape
+        if (buttonFlags & X_FLAG) curKeys |= (1 << 6); // E
+        if (buttonFlags & Y_FLAG) curKeys |= (1 << 7); // Left Shift
+
+        const short keyCodes[8] = { 0x57, 0x41, 0x53, 0x44, 0x20, 0x1B, 0x45, 0xA0 };
+        for (int i = 0; i < 8; i++) {
+            BOOL wasDown = (prevKeys & (1 << i)) != 0;
+            BOOL isDown  = (curKeys & (1 << i)) != 0;
+            if (isDown && !wasDown) LiSendKeyboardEvent(keyCodes[i], KEY_ACTION_DOWN, 0);
+            else if (!isDown && wasDown) LiSendKeyboardEvent(keyCodes[i], KEY_ACTION_UP, 0);
         }
+        prevKeys = curKeys;
+
+        short dx = (abs(rightStickX) > 4000) ? (rightStickX / 2200) : 0;
+        short dy = (abs(rightStickY) > 4000) ? (-rightStickY / 2200) : 0;
+        if (dx != 0 || dy != 0) {
+            LiSendMouseMoveEvent(dx, dy);
+        }
+
+        BOOL lClick = (rightTrigger > 100);
+        BOOL rClick = (leftTrigger > 100);
+        if (lClick != prevLClick) {
+            LiSendMouseButtonEvent(lClick ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+            prevLClick = lClick;
+        }
+        if (rClick != prevRClick) {
+            LiSendMouseButtonEvent(rClick ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+            prevRClick = rClick;
+        }
+    } else {
+        // Player 1 is always present for OSC
+        LiSendMultiControllerEvent(_multiController ? controller.playerIndex : 0, [self getActiveGamepadMask],
+                                   buttonFlags, leftTrigger, rightTrigger,
+                                   leftStickX, leftStickY, rightStickX, rightStickY);
+    }
+
     }
     [_controllerStreamLock unlock];
     
