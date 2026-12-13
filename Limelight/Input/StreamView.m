@@ -16,6 +16,7 @@
 #import "RelativeTouchHandler.h"
 #import "AbsoluteTouchHandler.h"
 #import "KeyboardInputField.h"
+BOOL gKbmMode = NO;
 
 @implementation StreamView {
     OnScreenControls* onScreenControls;
@@ -86,6 +87,22 @@
         }
     }] forControlEvents:UIControlEventTouchUpInside];
     [self addSubview:kbBtn];
+        UIButton *modeBtn = [UIButton buttonWithType:UIButtonTypeSystem];
+    modeBtn.frame = CGRectMake(72, 20, 68, 34);
+    modeBtn.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.65];
+    modeBtn.layer.cornerRadius = 8.0;
+    [modeBtn setTitle:@"PAD" forState:UIControlStateNormal];
+    [modeBtn setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
+    modeBtn.titleLabel.font = [UIFont boldSystemFontOfSize:14];
+    [modeBtn addAction:[UIAction actionWithHandler:^(__kindof UIAction * _Nonnull action) {
+        gKbmMode = !gKbmMode;
+        [modeBtn setTitle:(gKbmMode ? @"MOUSE" : @"PAD") forState:UIControlStateNormal];
+        modeBtn.backgroundColor = gKbmMode
+            ? [UIColor colorWithRed:0.1 green:0.55 blue:0.95 alpha:0.85]
+            : [UIColor colorWithWhite:0.1 alpha:0.65];
+    }] forControlEvents:UIControlEventTouchUpInside];
+    [self addSubview:modeBtn];
+
 #endif
  
     
