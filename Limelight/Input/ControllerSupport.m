@@ -351,22 +351,22 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
                 rightStickY = MAX_MAGNITUDE(rightStickY, controller.mergedWithController.lastRightStickY);
             }
             
-                // Toggle Controller-to-Keyboard/Mouse mode with Select (Back) + Start
-    static BOOL kbmMode = NO;
+                    // Toggle Controller-to-Keyboard/Mouse mode with Select (Back) + Start or on-screen button
+    extern BOOL gKbmMode;
     static BOOL toggleHeld = NO;
     static uint8_t prevKeys = 0;
     static BOOL prevLClick = NO, prevRClick = NO;
 
     BOOL comboNow = ((buttonFlags & BACK_FLAG) && (buttonFlags & PLAY_FLAG));
     if (comboNow && !toggleHeld) {
-        kbmMode = !kbmMode;
+        gKbmMode = !gKbmMode;
         toggleHeld = YES;
     } else if (!comboNow) {
         toggleHeld = NO;
     }
 
-    if (kbmMode) {
-        uint8_t curKeys = 0;
+    if (gKbmMode) {
+
         if (leftStickY > 10000)  curKeys |= (1 << 0); // W
         if (leftStickX < -10000) curKeys |= (1 << 1); // A
         if (leftStickY < -10000) curKeys |= (1 << 2); // S
