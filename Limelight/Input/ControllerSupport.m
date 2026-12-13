@@ -366,6 +366,7 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     }
 
     if (gKbmMode) {
+uint8_t curKeys = 0;
 
         if (leftStickY > 10000)  curKeys |= (1 << 0); // W
         if (leftStickX < -10000) curKeys |= (1 << 1); // A
