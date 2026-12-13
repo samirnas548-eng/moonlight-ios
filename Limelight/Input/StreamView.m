@@ -69,7 +69,8 @@ BOOL gKbmMode = NO;
     [self addSubview:keyInputField];
    #if !TARGET_OS_TV
     UIButton *kbBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    kbBtn.frame = CGRectMake(20, 20, 44, 34);
+    kbBtn.frame = CGRectMake(20, 45, 44, 34);
+
     kbBtn.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.65];
     kbBtn.layer.cornerRadius = 8.0;
     [kbBtn setTitle:@"KB" forState:UIControlStateNormal];
@@ -88,7 +89,8 @@ BOOL gKbmMode = NO;
     }] forControlEvents:UIControlEventTouchUpInside];
     [self addSubview:kbBtn];
         UIButton *modeBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-    modeBtn.frame = CGRectMake(72, 20, 68, 34);
+    modeBtn.frame = CGRectMake(72, 45, 68, 34);
+
     modeBtn.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.65];
     modeBtn.layer.cornerRadius = 8.0;
     [modeBtn setTitle:@"PAD" forState:UIControlStateNormal];
