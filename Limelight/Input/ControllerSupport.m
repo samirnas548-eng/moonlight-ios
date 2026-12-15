@@ -368,19 +368,77 @@ static const double MOUSE_SPEED_DIVISOR = 1.25;
     }
 
     if (gKbmMode) {
-        // Double-tap Square (X_FLAG) -> Win + Ctrl + O (opens/closes Windows On-Screen Keyboard osk.exe)
-        BOOL xNow = (buttonFlags & X_FLAG) != 0;
-        if (xNow && !prevXBtn) {
-            NSTimeInterval now = CACurrentMediaTime();
-            if (now - lastXTapTime < 0.4) {
-                LiSendKeyboardEvent(0x5B, KEY_ACTION_DOWN, 0); // Left Win
-                LiSendKeyboardEvent(0x11, KEY_ACTION_DOWN, 0); // Ctrl
-                LiSendKeyboardEvent(0x4F, KEY_ACTION_DOWN, 0); // O
-                LiSendKeyboardEvent(0x4F, KEY_ACTION_UP, 0);
-                LiSendKeyboardEvent(0x11, KEY_ACTION_UP, 0);
-                LiSendKeyboardEvent(0x5B, KEY_ACTION_UP, 0);
-                lastXTapTime = 0;
-            } else {
+    // Double-tap PS5 Cross / X (A_FLAG) -> Win + Ctrl + O (opens/closes Windows On-Screen Keyboard osk.exe)
+    static BOOL prevXBtn = NO;
+    static NSTimeInterval lastXTapTime = 0;
+    BOOL xNow = (buttonFlags & A_FLAG) != 0;
+    if (xNow && !prevXBtn) {
+        NSTimeInterval now = CACurrentMediaTime();
+        if (now - lastXTapTime < 0.45) {
+            LiSendKeyboardEvent(0x4F, KEY_ACTION_DOWN, MODIFIER_CTRL | MODIFIER_META);
+            LiSendKeyboardEvent(0x4F, KEY_ACTION_UP, MODIFIER_CTRL | MODIFIER_META);
+            lastXTapTime = 0;
+        } else {
+            lastXTapTime = now;
+        }
+    }
+    prevXBtn = xNow;
+
+    static uint32_t prevKeys = 0;
+    uint32_t curKeys = 0;
+    if (leftStickY > 10000)         curKeys |= (1 << 0);  // W (Left Stick Up)
+    if (leftStickX < -10000)        curKeys |= (1 << 1);  // A (Left Stick Left)
+    if (leftStickY < -10000)        curKeys |= (1 << 2);  // S (Left Stick Down)
+    if (leftStickX > 10000)         curKeys |= (1 << 3);  // D (Left Stick Right)
+    if (buttonFlags & A_FLAG)       curKeys |= (1 << 4);  // Space (Cross)
+    if (buttonFlags & B_FLAG)       curKeys |= (1 << 5);  // Escape (Circle)
+    if (buttonFlags & X_FLAG)       curKeys |= (1 << 6);  // R (Square)
+    if (buttonFlags & Y_FLAG)       curKeys |= (1 << 7);  // F (Triangle)
+    if (buttonFlags & LS_CLK_FLAG)  curKeys |= (1 << 8);  // Left Shift (L3)
+    if (buttonFlags & RS_CLK_FLAG)  curKeys |= (1 << 9);  // C (R3)
+    if (buttonFlags & RB_FLAG)      curKeys |= (1 << 10); // E (R1)
+    if (buttonFlags & LB_FLAG)      curKeys |= (1 << 11); // Q (L1)
+    if (buttonFlags & UP_FLAG)      curKeys |= (1 << 12); // 1 (D-Pad Up)
+    if (buttonFlags & RIGHT_FLAG)   curKeys |= (1 << 13); // 2 (D-Pad Right)
+    if (buttonFlags & DOWN_FLAG)    curKeys |= (1 << 14); // 3 (D-Pad Down)
+    if (buttonFlags & LEFT_FLAG)    curKeys |= (1 << 15); // 4 (D-Pad Left)
+    if (buttonFlags & BACK_FLAG)    curKeys |= (1 << 16); // Tab (Create)
+    if (buttonFlags & PLAY_FLAG)    curKeys |= (1 << 17); // Enter (Options)
+    if (buttonFlags & SPECIAL_FLAG) curKeys |= (1 << 18); // I (PS Button)
+    if (buttonFlags & TOUCHPAD_FLAG) curKeys |= (1 << 19); // M (Touchpad Click)
+
+    const short keyCodes[20] = {
+        0x57, 0x41, 0x53, 0x44, // W, A, S, D
+        0x20, 0x1B, 0x52, 0x46, // Space, Esc, R, F
+        0xA0, 0x43, 0x45, 0x51, // LShift, C, E, Q
+        0x31, 0x32, 0x33, 0x34, // 1, 2, 3, 4
+        0x09, 0x0D, 0x49, 0x4D  // Tab, Enter, I, M
+    };
+    for (int i = 0; i < 20; i++) {
+        BOOL wasDown = (prevKeys & (1 << i)) != 0;
+        BOOL isDown  = (curKeys & (1 << i)) != 0;
+        if (isDown && !wasDown) LiSendKeyboardEvent(keyCodes[i], KEY_ACTION_DOWN, 0);
+        else if (!isDown && wasDown) LiSendKeyboardEvent(keyCodes[i], KEY_ACTION_UP, 0);
+    }
+    prevKeys = curKeys;
+
+    short dx = (abs(rightStickX) > 3500) ? (rightStickX / 2000) : 0;
+    short dy = (abs(rightStickY) > 3500) ? (-rightStickY / 2000) : 0;
+    if (dx != 0 || dy != 0) {
+        LiSendMouseMoveEvent(dx, dy);
+    }
+
+    BOOL lClick = (rightTrigger > 100);
+    BOOL rClick = (leftTrigger > 100);
+    if (lClick != prevLClick) {
+        LiSendMouseButtonEvent(lClick ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_LEFT);
+        prevLClick = lClick;
+    }
+    if (rClick != prevRClick) {
+        LiSendMouseButtonEvent(rClick ? BUTTON_ACTION_PRESS : BUTTON_ACTION_RELEASE, BUTTON_RIGHT);
+        prevRClick = rClick;
+    }
+    } else {
                 lastXTapTime = now;
             }
         }
