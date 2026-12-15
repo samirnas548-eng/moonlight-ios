@@ -7,8 +7,8 @@ on:
 
 jobs:
   build:
-  runs-on: macos-14
-    steps:
+   runs-on: macos-14
+   steps:
       - name: Checkout code with submodules
         uses: actions/checkout@v4
         with:
