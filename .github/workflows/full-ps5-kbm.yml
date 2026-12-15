@@ -1,7 +1,9 @@
 name: Apply Full 20-Input PS5 KBM Layout
 
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/full-ps5-kbm.yml'
 
 permissions:
   contents: write
