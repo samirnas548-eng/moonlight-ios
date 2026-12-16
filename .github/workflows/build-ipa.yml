@@ -2,12 +2,15 @@ name: Build Custom iOS IPA
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *'
   push:
     branches: [ master, main ]
 
 jobs:
   build:
-   runs-on: macos-15-intel
+    runs-on: macos-latest
+
    steps:
       - name: Checkout code with submodules
         uses: actions/checkout@v4
